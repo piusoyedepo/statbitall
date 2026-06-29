@@ -41,7 +41,7 @@ Now that readers understand distributions, sampling, and uncertainty, they can l
 | 9 | B0 | Hypothesis testing from scratch: the logic before the formula | Statistical Tests | ✅ | Phase 1 | Null vs alternative, test statistics, decision rules. No specific test yet, just the framework. |
 | 10 | B5 | p-values are not what you were taught | Statistical Tests | ✅ | B0 | Neyman-Pearson vs Fisher. Why 0.05 is arbitrary. How p-hacking happens. |
 | 11 | B1 | The t-test: what it's really asking | Statistical Tests | ✅ | B0, B5 | One-sample, two-sample, paired. Full derivation, Python, assumptions. |
-| 12 | B2 | ANOVA is not just multiple t-tests (and here's why) | Statistical Tests | ⬜ | B1 | Why you can't run multiple t-tests. F-statistic, post-hoc tests. |
+| 12 | B2 | ANOVA is not just multiple t-tests (and here's why) | Statistical Tests | ✅ | B1 | Why you can't run multiple t-tests. F-statistic, post-hoc tests. |
 | 13 | B3 | Chi-square tests: how to make decisions from categories | Statistical Tests | ⬜ | B0 | Goodness of fit, test of independence. Categorical data. |
 | 14 | B4 | Statistical power is why your A/B test found nothing | Statistical Tests | ✅ | B0, B5 | Underpowered experiments. The real cost of low power. |
 | 15 | B8 | A/B testing under the hood: what the platform isn't telling you | Statistical Tests | ⬜ | B1, B4, B5 | Peeking, stopping rules, sequential testing. Business-facing capstone for this phase. |
@@ -108,10 +108,10 @@ Same posts as above, but grouped by module for how they appear on the site.
 |---|-------|-------|--------|
 | A1 | The central limit theorem is why statistics works | 1 | ✅ |
 | A2 | Probability distributions are just rules for uncertainty | 1 | ✅ |
-| A3 | Your sample is lying to you (and how to catch it) | 1 | ⬜ |
-| A4 | Variance is risk. Standard deviation is the language of risk. | 1 | ⬜ |
-| A5 | Confidence intervals don't mean what you think they mean | 1 | ⬜ |
-| A6 | The bias-variance tradeoff controls every model you'll ever build | 1 | ⬜ |
+| A3 | Your sample is lying to you (and how to catch it) | 1 | ✅ |
+| A4 | Variance is risk. Standard deviation is the language of risk. | 1 | ✅ |
+| A5 | Confidence intervals don't mean what you think they mean | 1 | ✅ |
+| A6 | The bias-variance tradeoff controls every model you'll ever build | 1 | ✅ |
 | A7 | The law of large numbers is why A/B testing works | 2* | ⬜ |
 | A8 | Correlation is not causation (and Simpson's paradox proves it) | 2* | ⬜ |
 | A9 | Random variables and expectation: the mental model behind probability | 1* | ⬜ |
@@ -123,12 +123,12 @@ Same posts as above, but grouped by module for how they appear on the site.
 
 | # | Title | Phase | Status |
 |---|-------|-------|--------|
-| B0 | Hypothesis testing from scratch: the logic before the formula | 2 | ⬜ |
+| B0 | Hypothesis testing from scratch: the logic before the formula | 2 | ✅ |
 | B1 | The t-test: what it's really asking | 2 | ✅ |
-| B2 | ANOVA is not just multiple t-tests (and here's why) | 2 | ⬜ |
+| B2 | ANOVA is not just multiple t-tests (and here's why) | 2 | ✅ |
 | B3 | Chi-square tests: how to make decisions from categories | 2 | ⬜ |
-| B4 | Statistical power is why your A/B test found nothing | 2 | ⬜ |
-| B5 | p-values are not what you were taught | 2 | ⬜ |
+| B4 | Statistical power is why your A/B test found nothing | 2 | ✅ |
+| B5 | p-values are not what you were taught | 2 | ✅ |
 | B6 | When your data breaks the rules: nonparametric tests | 2* | ⬜ |
 | B7 | Bayesian vs frequentist: two ways to think about the same data | 2 | ⬜ |
 | B8 | A/B testing under the hood: what the platform isn't telling you | 2 | ⬜ |
