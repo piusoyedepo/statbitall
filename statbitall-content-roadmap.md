@@ -78,11 +78,12 @@ Where statistics meets real decision-making. These posts can reference anything 
 | 28 | D2 | Forecasting is not prediction (and the difference costs companies millions) | Business Analytics | ⬜ | B9 | Prediction intervals vs point estimates. |
 | 29 | D3 | Churn models: when to use regression and when to use trees | Business Analytics | ⬜ | B10, C1 | Tradeoffs, interpretability vs performance. |
 | 30 | D22 | Metric design: choosing what to measure before you measure it | Business Analytics | ⬜ | Phase 2 | Leading vs lagging indicators, Goodhart's Law, composite metrics. |
-| 31 | D4 | Survival curves for SaaS: what your churn rate is hiding | Business Analytics | ⬜ | A3, B1 | Kaplan-Meier estimator. When customers churn, not just how many. |
+| 31 | D4 | Survival curves for SaaS: what your churn rate is hiding | Business Analytics | ✅ | A3, B1 | Kaplan-Meier estimator. When customers churn, not just how many. |
 | 32 | D5 | Power analysis for campaigns: how long to run before you can trust the result | Business Analytics | ⬜ | B4 | Minimum detectable effect, sample size, stopping rules. |
 | 33 | D6 | Cohort analysis from scratch: why monthly averages hide retention problems | Business Analytics | ⬜ | A3 | Cohort construction, retention curves, LTV implications. |
 | 34 | D7 | Regression to the mean: why your best campaign will probably disappoint next quarter | Business Analytics | ⬜ | A1, A4 | Why extreme results are partly luck. Implications for performance management. |
 | 35 | D8 | Attribution modeling: why last-click is lying to your marketing team | Business Analytics | ⬜ | B0 | Multi-touch attribution, Shapley values, Markov chains. |
+| 36 | D9 | Bayesian A/B testing: a better way to reason about experiments | Business Analytics | ⬜ | B0, B5, B8, A5 | Credible intervals vs confidence intervals. Probability a variant is better. When to stop. |
 
 ---
 
