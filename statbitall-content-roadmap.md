@@ -83,7 +83,8 @@ Where statistics meets real decision-making. These posts can reference anything 
 | 33 | D6 | Cohort analysis from scratch: why monthly averages hide retention problems | Business Analytics | ⬜ | A3 | Cohort construction, retention curves, LTV implications. |
 | 34 | D7 | Regression to the mean: why your best campaign will probably disappoint next quarter | Business Analytics | ⬜ | A1, A4 | Why extreme results are partly luck. Implications for performance management. |
 | 35 | D8 | Attribution modeling: why last-click is lying to your marketing team | Business Analytics | ⬜ | B0 | Multi-touch attribution, Shapley values, Markov chains. |
-| 36 | D9 | Bayesian A/B testing: a better way to reason about experiments | Business Analytics | ⬜ | B0, B5, B8, A5 | Credible intervals vs confidence intervals. Probability a variant is better. When to stop. |
+| 36 | D9 | Bayesian A/B testing: a better way to reason about experiments | Business Analytics | ✅ | B0, B5, B8, A5 | Credible intervals vs confidence intervals. Probability a variant is better. When to stop. |
+| 37 | D10 | Measuring program impact when you can't run an experiment | Business Analytics | ✅ | B0, B4, B8 | Matched difference-in-differences, propensity score matching, Holm step-down. Mean vs rank tests on skewed data. |
 
 ---
 
@@ -173,7 +174,8 @@ Same posts as above, but grouped by module for how they appear on the site.
 | D7 | A/B/n testing at scale: sequential methods and when to stop | 4* | ⬜ |
 | D8 | Customer segmentation: statistical methods vs ML methods | 4* | ⬜ |
 | D9 | Marketing attribution models and their statistical weak spots | 4* | ⬜ |
-| D10 | Fraud detection often doesn't need ML (statistics is enough) | 4* | ⬜ |
+| D10 | Measuring program impact when you can't run an experiment | 4 | ✅ |
+| D13 | Fraud detection often doesn't need ML (statistics is enough) | 4* | ⬜ |
 | D11 | Simpson's paradox: the most dangerous pattern in business data | 4 | ⬜ |
 | D12 | Survivorship bias is hiding your worst decisions from you | 4 | ⬜ |
 | D22 | Metric design: choosing what to measure before you measure it | 4 | ⬜ |
