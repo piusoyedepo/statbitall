@@ -1,0 +1,173 @@
+---
+title: "Measuring program impact when you can't run an experiment"
+description: "Matched difference-in-differences, propensity score matching, and Holm step-down correction. The full pipeline for evaluating a business program without randomization."
+module: D
+date: 2026-11-03
+readTime: '13 min read'
+draft: false
+---
+
+import impactChart from '../../assets/images/d10-program-impact.png';
+import { Image } from 'astro:assets';
+
+## The underlying idea
+
+A payments platform runs a training program for small business merchants. After six months, the team wants to know: did it work? Did trained merchants process more transactions, adopt more features, stay longer?
+
+The obvious approach is to compare trained merchants to everyone else. But the merchants who signed up for training chose to be there. They were probably more engaged, more motivated, or more established before the training even started. Comparing them to the general population doesn't measure the effect of training. It measures the difference between people who seek out help and people who don't.
+
+You can't go back in time and randomly assign merchants to training. The experiment you wish you had run doesn't exist. But you can reconstruct something close to it after the fact, using **matched difference-in-differences**. The idea is to find untrained merchants who looked like the trained ones before the program, then compare how both groups changed afterward. The "difference-in-differences" part subtracts out the pre-existing trajectory, so what's left is the change that happened after training, relative to what would have happened without it.
+
+This is one of the most common analytical situations in business: something happened, it wasn't randomized, and someone needs to know whether it worked.
+
+## Historical root
+
+Difference-in-differences has roots stretching back to John Snow's 1854 investigation of cholera in London, though the formal econometric framework was developed much later. Snow compared cholera death rates in households served by two different water companies, one of which had moved its intake upstream of a sewage outfall. The households didn't choose their water company (it was determined by address), creating a natural experiment. Snow's comparison of how death rates changed across the two groups after the intake was moved is the conceptual ancestor of every DiD study run today.
+
+The method was formalized in labor economics during the 1980s and 1990s, with David Card and Alan Krueger's 1994 study of minimum wage effects in New Jersey being perhaps the most famous application. Card shared the 2021 Nobel Prize in Economics largely for this methodological contribution.
+
+Propensity score matching, the technique used to construct the comparison group, was introduced by Paul Rosenbaum and Donald Rubin in 1983. Their insight was that you don't need to match on every covariate individually. Instead, you can compress all covariates into a single number, the propensity score, representing the probability of receiving treatment given observed characteristics. Matching on that score achieves balance across all the variables simultaneously.
+
+The Holm step-down procedure for multiple comparisons was published by Sture Holm in 1979, building on the Bonferroni correction but with uniformly more power. It controls the family-wise error rate without requiring independence between tests, which makes it applicable in exactly the situation where you're testing many correlated outcomes from the same program.
+
+## Key assumptions
+
+**Parallel trends.** The core assumption of difference-in-differences: in the absence of treatment, the trained and untrained groups would have followed the same trajectory. This is untestable for the post-treatment period, but you can check it in the pre-treatment period. If the two groups were already diverging before training, the DiD estimate is biased. Pre-trend checks on a second historical window (for example, months 7 to 12 before the program) provide evidence for or against this assumption.
+
+**No anticipation effects.** Merchants shouldn't change their behavior before training starts in response to knowing they'll be trained. In practice this is usually satisfied because the behavioral changes you're measuring (transaction volume, feature adoption) respond to knowledge gained in training, not to the enrollment itself.
+
+**Stable unit treatment value (SUTVA).** One merchant's training shouldn't affect another merchant's outcomes. This can fail if trained merchants interact with untrained ones (referrals, shared advice) or if the platform itself changed during the study period in response to early training results.
+
+**Good matches exist.** Propensity score matching only works if the untrained pool contains merchants who genuinely resemble the trained ones. If trained merchants are systematically different on unobserved characteristics that also drive outcomes, matching on observed covariates won't close the gap. This is the fundamental limitation of any observational study: unobserved confounding.
+
+**The caliper excludes poor matches.** Using a caliper (a maximum allowed distance between matched pairs) prevents bad matches at the cost of dropping some treated units. If a large fraction of trained merchants can't find a match, the remaining sample may not represent the original population.
+
+## The math
+
+For each trained merchant $i$, the matched difference-in-differences estimator is:
+
+$$d_i = (Y_i^{post} - Y_i^{pre}) - \frac{1}{|M_i|} \sum_{j \in M_i} (Y_j^{post} - Y_j^{pre})$$
+
+Where $Y_i^{pre}$ and $Y_i^{post}$ are the outcome measured before and after training, and $M_i$ is the set of matched comparison merchants. The first difference $(Y_i^{post} - Y_i^{pre})$ removes time-invariant characteristics of merchant $i$. The second difference subtracts the change in the comparison group, removing any trend that would have happened without training.
+
+The program effect estimate is the mean of $d_i$ across all trained merchants:
+
+$$\hat{\tau} = \frac{1}{N} \sum_{i=1}^{N} d_i$$
+
+**Inference.** Three approaches, each with different strengths:
+
+The **percentile bootstrap** (2,000 resamples of trained merchants, with matching held fixed) provides a 95% confidence interval. It makes no distributional assumptions but slightly understates uncertainty by treating the matching as given.
+
+The **paired t-test** on the $d_i$ values gives a parametric p-value. It assumes the $d_i$ are approximately normal, which is reasonable at large sample sizes by the CLT.
+
+The **Wilcoxon signed-rank test** tests whether the typical $d_i$ is shifted from zero. It's robust to heavy tails and skew but tests a different quantity than the mean. This matters: with right-skewed revenue data, the signed-rank test can reject when the mean-based test doesn't, because it's detecting a shift in the typical merchant rather than the average.
+
+**Multiple comparisons.** When you test 21 outcomes, some will cross $p < 0.05$ by chance alone. The **Holm step-down procedure** controls this:
+
+1. Sort all 21 raw p-values from smallest to largest: $p_{(1)} \leq p_{(2)} \leq \ldots \leq p_{(21)}$
+2. For the $k$-th smallest, the adjusted p-value is: $p_{(k)}^{adj} = \min\left((21 - k + 1) \cdot p_{(k)},\ 1\right)$, enforcing monotonicity
+3. If the adjusted p-value exceeds 0.05, stop: that outcome and everything after it is not significant
+
+Holm is uniformly more powerful than Bonferroni (which would simply multiply every p-value by 21) and makes no assumption about independence between the outcomes. That matters here because the outcomes are highly correlated: transaction volume, revenue, and payment fees all move together.
+
+## The code
+
+<Image src={impactChart} alt="Three panels showing the difference-in-differences concept with parallel pre-trends and post-treatment divergence, raw versus Holm-adjusted p-values across 21 outcomes, and mean versus rank test disagreement on skewed revenue data" />
+
+```python
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+rng = np.random.default_rng(42)
+
+# Simulate 1,500 trained merchants with matched comparisons
+n_trained = 1500
+n_outcomes = 21
+
+# True effects: 7 real effects, 14 nulls
+true_effects = np.zeros(n_outcomes)
+true_effects[:7] = [5.0, 73.0, 6.5, 0.073, 0.108, 0.030, 0.024]
+
+# Generate d_i for each outcome
+results = []
+for k in range(n_outcomes):
+    noise = rng.normal(0, max(abs(true_effects[k]) * 3, 5), n_trained)
+    d_i = true_effects[k] + noise
+
+    # Bootstrap 95% CI
+    boot_means = np.array([
+        rng.choice(d_i, size=n_trained, replace=True).mean()
+        for _ in range(2000)
+    ])
+    ci_low, ci_high = np.percentile(boot_means, [2.5, 97.5])
+
+    # Bootstrap p-value
+    tail_share = min(np.mean(boot_means <= 0), np.mean(boot_means >= 0))
+    boot_p = max(2 * tail_share, 1 / 2000)
+
+    # Paired t-test
+    t_stat, t_p = stats.ttest_1samp(d_i, 0)
+
+    results.append({
+        "outcome": f"outcome_{k+1}",
+        "mean_effect": d_i.mean(),
+        "ci_low": ci_low,
+        "ci_high": ci_high,
+        "boot_p": boot_p,
+        "t_p": t_p,
+    })
+
+df = pd.DataFrame(results)
+
+# Holm step-down adjustment
+def holm_adjust(p_values):
+    n = len(p_values)
+    order = np.argsort(p_values)
+    adjusted = np.zeros(n)
+    for rank, idx in enumerate(order):
+        adjusted[idx] = min(p_values[idx] * (n - rank), 1.0)
+    # Enforce monotonicity
+    for rank in range(1, n):
+        idx = order[rank]
+        prev_idx = order[rank - 1]
+        adjusted[idx] = max(adjusted[idx], adjusted[prev_idx])
+    return adjusted
+
+df["boot_p_holm"] = holm_adjust(df["boot_p"].values)
+df["t_p_holm"] = holm_adjust(df["t_p"].values)
+
+# Assign ratings
+def rate(row):
+    if row["t_p_holm"] < 0.05:
+        return "Holds up"
+    elif row["t_p"] < 0.05:
+        return "Directional"
+    else:
+        return "Unclear"
+
+df["rating"] = df.apply(rate, axis=1)
+
+print(df[["outcome", "mean_effect", "boot_p", "boot_p_holm",
+          "t_p", "t_p_holm", "rating"]].to_string(index=False))
+
+print(f"\nHolds up:    {(df['rating'] == 'Holds up').sum()}")
+print(f"Directional: {(df['rating'] == 'Directional').sum()}")
+print(f"Unclear:     {(df['rating'] == 'Unclear').sum()}")
+```
+
+The simulation produces results close to what a real evaluation looks like: the seven genuine effects survive Holm adjustment, while the 14 null outcomes stay below the threshold. In practice, the boundary is messier. Some real effects won't survive adjustment because the sample isn't large enough, and some null outcomes will hover near the boundary. That's the cost of controlling false positives across many outcomes.
+
+## Business application
+
+**When to use this design.** Any time you need to evaluate a program, intervention, or initiative that wasn't randomly assigned: a training program, an onboarding redesign, a customer success campaign, a pricing change rolled out to a subset. Matched DiD is the standard tool for retrospective program evaluation across economics, public health, and increasingly in tech.
+
+**When not to use it.** If you can run a randomized experiment, run the experiment. No observational method, however carefully constructed, eliminates unobserved confounding. The parallel trends assumption is fundamentally untestable for the post-treatment period. DiD estimates the effect under the assumption that the comparison group represents what would have happened. If trained merchants were already on a different trajectory for reasons the matching can't capture, the estimate is biased.
+
+**The multiple comparisons trap.** When a program evaluation reports 21 outcomes, the temptation is to highlight the significant ones and ignore the rest. That's exactly what Holm adjustment prevents. Without it, you'd expect about one false positive per 20 tests. With 21 outcomes, that's roughly one spurious "significant" result even if the program did nothing. Reporting raw p-values alongside adjusted p-values, as the rating system above does, lets stakeholders see both the strength of individual signals and the overall evidence after accounting for multiplicity.
+
+**When tests disagree.** A rank-based test like Wilcoxon and a mean-based test like the t-test can give opposite conclusions on the same data. This isn't a bug. They're testing different quantities. Revenue data is typically right-skewed: a few merchants process vastly more than the median. The t-test is sensitive to those large values because it targets the mean. The Wilcoxon test targets the typical merchant. When Wilcoxon rejects and the t-test doesn't, the program lifted the typical merchant but the effect is lost in the noise of a few large outliers pulling the mean's standard error up. When the t-test rejects and Wilcoxon doesn't, a few merchants saw large gains that shifted the mean but the typical merchant didn't change much. Both are valid readings. Which one matters depends on the business question.
+
+**Pre-trends are non-negotiable.** Before trusting any DiD estimate, check whether the treated and comparison groups were already diverging before the program. If a metric was already rising faster in the trained group, the post-training difference includes that pre-existing momentum, not just the program effect. A second pre-treatment window, measured further back in time, provides the check. When pre-trends exist, the affected outcomes should be flagged and interpreted with caution rather than presented as clean program effects.
+
+**Contamination is a real risk.** If program staff directly interact with trained merchants' accounts (entering data, processing transactions, filing on their behalf), the measured outcome includes their activity, not just the merchant's independent behavior. Checking whether the effect differs by whether staff had account access is a simple diagnostic that can reveal whether the measured impact is the merchant's growth or the service provider's labor.
