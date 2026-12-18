@@ -17,3 +17,8 @@ export const NEWSLETTER_FORM_ACTION = SUBSTACK_URL
 export const NEWSLETTER_PAGE = SUBSTACK_URL
   ? `${SUBSTACK_URL.replace(/\/$/, '')}/subscribe`
   : BUTTONDOWN_PAGE;
+
+// Substack's official embedded sign-up box (subscribes in one step, on our page)
+export const NEWSLETTER_EMBED = SUBSTACK_URL
+  ? `${SUBSTACK_URL.replace(/\/$/, '')}/embed`
+  : '';

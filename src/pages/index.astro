@@ -6,7 +6,7 @@ import Footer from '../components/Footer.astro';
 import ScrollReveal from '../components/ScrollReveal.tsx';
 import { getCollection } from 'astro:content';
 import { getThumbnail } from '../lib/thumbnails';
-import { NEWSLETTER_FORM_ACTION } from '../lib/newsletter';
+import { NEWSLETTER_FORM_ACTION, NEWSLETTER_EMBED } from '../lib/newsletter';
 
 // All published posts, newest first
 const allPosts = await getCollection('blog', ({ data }) => !data.draft);
@@ -289,21 +289,35 @@ const structureSteps = [
             A claim you've already seen, checked against the numbers, with code you
             can run. Free, in your inbox.
           </p>
-          <form
-            class="newsletter-form"
-            action={NEWSLETTER_FORM_ACTION}
-            method="post"
-            target="popupwindow"
-          >
-            <input
-              type="email"
-              name="email"
-              placeholder="you@example.com"
-              class="newsletter-input"
-              aria-label="Email address"
-            />
-            <button type="submit" class="newsletter-btn">Subscribe</button>
-          </form>
+          {NEWSLETTER_EMBED ? (
+            <div class="newsletter-embed">
+              <iframe
+                src={NEWSLETTER_EMBED}
+                title="Subscribe to Statbitall"
+                width="100%"
+                height="150"
+                frameborder="0"
+                scrolling="no"
+                loading="lazy"
+              ></iframe>
+            </div>
+          ) : (
+            <form
+              class="newsletter-form"
+              action={NEWSLETTER_FORM_ACTION}
+              method="post"
+              target="popupwindow"
+            >
+              <input
+                type="email"
+                name="email"
+                placeholder="you@example.com"
+                class="newsletter-input"
+                aria-label="Email address"
+              />
+              <button type="submit" class="newsletter-btn">Subscribe</button>
+            </form>
+          )}
         </ScrollReveal>
       </div>
     </section>
@@ -833,6 +847,20 @@ const structureSteps = [
     line-height: 1.7;
     color: #7FA8D4;
     margin: 0;
+  }
+
+  .newsletter-embed {
+    width: 100%;
+    max-width: 480px;
+    margin: 0.5rem auto 0;
+    background-color: #ffffff;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .newsletter-embed iframe {
+    display: block;
+    border: 0;
+    background: #ffffff;
   }
 
   .newsletter-form {
