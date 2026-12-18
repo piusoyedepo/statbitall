@@ -12,9 +12,11 @@ interface Props {
   module: 'A' | 'B' | 'C' | 'D' | 'E';
   date: Date;
   readTime: string;
+  type?: 'reference' | 'teardown';
+  verdict?: string;
 }
 
-const { title, description, module, date, readTime } = Astro.props;
+const { title, description, module, date, readTime, type = 'reference', verdict } = Astro.props;
 
 const formattedDate = date.toLocaleDateString('en-US', {
   year: 'numeric',
@@ -36,6 +38,7 @@ const formattedDate = date.toLocaleDateString('en-US', {
 
       <!-- Meta row -->
       <div class="post-meta">
+        {type === 'teardown' && <a href="/teardowns" class="teardown-tag">Teardown</a>}
         <ModuleBadge module={module} />
         <span class="meta-sep">·</span>
         <time class="meta-text" datetime={date.toISOString()}>{formattedDate}</time>
@@ -48,6 +51,13 @@ const formattedDate = date.toLocaleDateString('en-US', {
 
       <!-- Byline -->
       <p class="post-byline">By Pius Oyedepo</p>
+
+      {type === 'teardown' && verdict && (
+        <aside class="verdict-box" aria-label="Verdict">
+          <span class="verdict-label">The verdict</span>
+          <p class="verdict-text">{verdict}</p>
+        </aside>
+      )}
 
       <!-- Prose content from MDX -->
       <div class="prose">
@@ -396,6 +406,50 @@ const formattedDate = date.toLocaleDateString('en-US', {
       transform: none;
       transition: none;
     }
+  }
+
+  /* ── Teardown tag + verdict box ── */
+  .teardown-tag {
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background-color: #0B1D3A;
+    color: #ffffff;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .verdict-box {
+    background-color: #E1F5EE;
+    border-left: 3px solid #1B9E77;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 0 0 2rem;
+  }
+  :global(.dark) .verdict-box { background-color: rgba(27, 158, 119, 0.15); }
+
+  .verdict-label {
+    display: block;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #0F6E56;
+    margin-bottom: 4px;
+  }
+  :global(.dark) .verdict-label { color: #5DCAA5; }
+
+  .verdict-text {
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--color-text-primary);
+    margin: 0;
   }
 </style>
 

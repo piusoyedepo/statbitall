@@ -1,0 +1,143 @@
+---
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import BlogCard from '../../components/BlogCard.astro';
+import Footer from '../../components/Footer.astro';
+import { getCollection } from 'astro:content';
+import { getThumbnail } from '../../lib/thumbnails';
+
+const teardowns = await getCollection('blog', ({ data }) => !data.draft && data.type === 'teardown');
+teardowns.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const posts = teardowns.map((p) => ({
+  module: p.data.module,
+  readTime: p.data.readTime,
+  title: p.data.title,
+  description: p.data.description,
+  href: `/blog/${p.id}`,
+  thumbnail: getThumbnail(p.id),
+}));
+---
+
+<Base
+  title="Teardowns | Statbitall"
+  description="We take a claim you've already seen, from the news, a viral chart, or a meeting, and check what the numbers actually support."
+>
+  <Nav />
+
+  <main class="main">
+    <div class="inner">
+      <p class="label">Teardowns</p>
+      <h1 class="heading">We check the numbers.</h1>
+      <p class="sub">
+        Each Teardown takes a claim you've already seen, from the news, a viral
+        chart, or a meeting, and shows what the numbers actually support. You get
+        the verdict, the statistical idea behind it, and code you can run yourself.
+      </p>
+
+      {posts.length > 0 ? (
+        <div class="cards-grid">
+          {posts.map((post) => (
+            <BlogCard
+              module={post.module}
+              readTime={post.readTime}
+              title={post.title}
+              description={post.description}
+              href={post.href}
+              thumbnail={post.thumbnail}
+              type="teardown"
+            />
+          ))}
+        </div>
+      ) : (
+        <div class="empty">
+          <p>The first Teardown is coming soon. Subscribe to get it in your inbox.</p>
+          <a href="/#newsletter" class="empty-btn">Subscribe</a>
+        </div>
+      )}
+    </div>
+  </main>
+
+  <Footer />
+</Base>
+
+<style>
+  .main {
+    background-color: var(--color-bg-page);
+    min-height: 60vh;
+    width: 100%;
+  }
+
+  .inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 4rem 1.25rem;
+  }
+  @media (min-width: 640px)  { .inner { padding: 4rem 1.5rem; } }
+  @media (min-width: 1024px) { .inner { padding: 4.5rem 2rem; } }
+
+  .label {
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #1B9E77;
+    margin: 0 0 0.75rem;
+  }
+
+  .heading {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 32px;
+    font-weight: 400;
+    line-height: 1.25;
+    color: var(--color-text-primary);
+    margin: 0 0 0.75rem;
+  }
+
+  .sub {
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--color-text-secondary);
+    max-width: 600px;
+    margin: 0 0 2.5rem;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  @media (min-width: 640px)  { .cards-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .cards-grid { grid-template-columns: repeat(3, 1fr); } }
+
+  .cards-grid > :global(*) { height: 100%; }
+
+  .empty {
+    background-color: var(--color-bg-surface);
+    border: 0.5px solid var(--color-border-default);
+    border-radius: 12px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    font-size: 15px;
+    color: var(--color-text-secondary);
+  }
+  .empty p { margin: 0; }
+
+  .empty-btn {
+    display: inline-block;
+    padding: 9px 22px;
+    background-color: #1B9E77;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 99px;
+    text-decoration: none;
+  }
+  .empty-btn:hover { background-color: #0F6E56; }
+</style>

@@ -10,6 +10,10 @@ const blog = defineCollection({
     date: z.date(),
     readTime: z.string(),
     draft: z.boolean().default(false),
+    // 2027: 'teardown' = flagship claim-check post; 'reference' = 6-part library post
+    type: z.enum(['reference', 'teardown']).default('reference'),
+    // Teardown only: one-sentence verdict shown in a box at the top of the post
+    verdict: z.string().optional(),
   }),
 });
 

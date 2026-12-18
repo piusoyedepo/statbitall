@@ -1,4 +1,5 @@
 ---
+import { NEWSLETTER_PAGE } from '../lib/newsletter';
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
@@ -45,8 +46,10 @@ import headshot from '../assets/images/pius-headshot.jpeg';
         </div>
 
         <p>
-          Every post follows the same six-part structure: the underlying idea, historical root,
-          key assumptions, the math, the code, and business application. Nothing gets skipped.
+          Statbitall publishes two kinds of post. Teardowns take a claim you've already seen,
+          from the news, a viral chart, or a meeting, and check what the numbers actually
+          support, with code you can run. Library posts teach one idea in depth: the underlying
+          idea, the history, key assumptions, the math, the code, and business application.
           If a method has assumptions that break in practice, the post says so. If the math
           requires a concept from an earlier post, there is a link.
         </p>
@@ -82,10 +85,10 @@ import headshot from '../assets/images/pius-headshot.jpeg';
           </p>
 
           <div class="newsletter-cta">
-            <p class="newsletter-heading">Get one deep dive per week</p>
-            <p class="newsletter-sub">New posts on statistics, ML, and AI. No noise.</p>
+            <p class="newsletter-heading">Get one Teardown every two weeks</p>
+            <p class="newsletter-sub">Claims about data, AI, and business, checked against the numbers. No noise.</p>
             <a
-              href="https://buttondown.com/statbitall"
+              href={NEWSLETTER_PAGE}
               target="_blank"
               rel="noopener noreferrer"
               class="newsletter-btn"

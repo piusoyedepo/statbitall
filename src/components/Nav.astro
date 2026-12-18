@@ -28,6 +28,7 @@ const searchData = allPosts.map((p) => ({
 
     <!-- Right: desktop links + search + dark toggle -->
     <div class="nav-right">
+      <a href="/teardowns" class="nav-link">Teardowns</a>
       <a href="/#latest-posts" class="nav-link">Blog</a>
       <a href="/about" class="nav-link">About</a>
       <a href="/#newsletter" class="nav-cta">Newsletter</a>
@@ -108,6 +109,7 @@ const searchData = allPosts.map((p) => ({
 
   <!-- Mobile dropdown menu -->
   <div id="mobile-menu" class="mobile-menu" aria-hidden="true">
+    <a href="/teardowns" class="mobile-link" onclick="closeMobileMenu()">Teardowns</a>
     <a href="/#latest-posts" class="mobile-link" onclick="closeMobileMenu()">Blog</a>
     <a href="/about" class="mobile-link" onclick="closeMobileMenu()">About</a>
     <a href="/#newsletter" class="mobile-link mobile-link--cta" onclick="closeMobileMenu()">Newsletter</a>
