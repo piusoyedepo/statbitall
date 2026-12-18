@@ -1,0 +1,163 @@
+# Statbitall scenario bank
+# Reusable examples so each Teardown starts from a known cast instead of a blank page.
+# See the 2027 strategy (section 6) for the rules. Summary:
+#   - Every Teardown uses one entry as its main example.
+#   - Each season uses all four audiences (pm, tech, finance, sports) at least once.
+#   - Don't reuse an entry in the same season unless it's a deliberate follow-up.
+#   - Invented numbers are for teaching. Any factual claim uses real, linked data
+#     and goes through the fact-check before publishing.
+#   - All company and people names are fictional. Never use employer data.
+#
+# Numbers marked "checked" were recomputed in Python on 2026-12-18.
+# Items under "verify_before_use" come from secondary summaries and must be
+# checked against the original source before they appear in a post.
+
+casts:
+  tallyroo:
+    who: Ada and Ben, two customers of Tallyroo, a fictional subscription timesheet app for small teams
+    use_for: [churn, survival curves, censoring, cohorts, retention, LTV]
+    audience: pm
+    notes: >
+      Ada signed up in January 2025 and is still active. Ben signed up in March 2025
+      and churned in month 4. Name checked 2026-12-18: no real company found.
+      Timesheets, not invoicing, to stay clearly separate from the author's employer.
+    also_appears: Tallyroo's checkout team (see checkout_team)
+
+  hawks:
+    who: The Harbour City Hawks, a fictional basketball team; main shooter Leo Marsh
+    use_for: [distributions, streaks, variance, simulation, regression to the mean]
+    audience: sports
+    notes: Invented numbers for teaching. Real public NBA stats whenever making a factual claim.
+
+  desk7:
+    who: Maya Chen and Daniel Osei, two fund managers on Desk 7 of a fictional asset manager
+    use_for: [winner's curse, regression to the mean, base rates, calibration, risk]
+    audience: finance
+
+  checkout_team:
+    who: The checkout product team at Tallyroo, running experiments and shipping an AI refund agent
+    use_for: [A/B tests, power, metric design, compounding probability, AI feature reliability]
+    audience: [pm, tech]
+
+entries:
+  - id: S1-01
+    season: 1
+    week: 1
+    teardown: The #1 AI model is probably worse than it looks
+    cast: desk7
+    audience: [tech, finance]
+    concepts: [winner's curse, regression to the mean, selection on noisy estimates, bootstrap standard errors]
+    scenario: >
+      Twenty fund managers all have the same true skill: 7% a year, plus noise.
+      The firm promotes whoever had the best year. Maya tops the table, then falls
+      back to average the next year. Same mechanism as crowning the top model on a
+      leaderboard of noisy benchmark scores.
+    key_numbers:
+      - "20 managers, true return 7%, noise SD 10 points: the year's top manager shows about 25.6% on average (checked, 20,000 simulations). Expected next year: 7%."
+    data_source: invented (simulation)
+    real_claim_source: "SOTA or Luck? The Winner's Curse in LLM Leaderboards (arXiv 2611.22227, Nov 2026)"
+    verify_before_use:
+      - "Top scores overstated by up to 3.86 points across 14 benchmarks"
+      - "13 models share the lead on SWE-bench Verified"
+    used_in: []
+
+  - id: S1-02
+    season: 1
+    week: 3
+    teardown: "\"Our average customer stays 20 months\": why that number is wrong"
+    cast: tallyroo
+    audience: [pm]
+    concepts: [right-censoring, Kaplan-Meier, median survival, survivorship in averages]
+    scenario: >
+      The team averages tenure across churned customers only and reports 20 months.
+      Ada (still active, so her tenure is unfinished) is left out; Ben (churned
+      month 4) is counted. Dropping unfinished tenures, or treating them as finished,
+      biases the average. A survival curve uses both.
+    key_numbers:
+      - "Simulated cohort of 1,000 sign-ups; compare mean of churned-only vs Kaplan-Meier median (to build in the post's code)"
+    data_source: invented (simulation)
+    links_to_reference: survival-curves-saas
+    used_in: []
+
+  - id: S1-03
+    season: 1
+    week: 5
+    teardown: A 99% accurate AI detector still flags the wrong students
+    cast: guest   # one-off cast: a university course marking 200 essays
+    audience: [tech]
+    concepts: [base rates, Bayes' theorem, precision vs accuracy, error rates that differ by subgroup]
+    scenario: >
+      A course of 200 essays; 10 are AI-written. The detector catches 99% of AI
+      essays but wrongly flags 5% of human ones (closer to the rate reported for
+      high-scoring essays).
+    key_numbers:
+      - "5% false-positive rate: 9.9 true flags vs 9.5 false flags, so about half (51%) of flagged essays are AI-written (checked)"
+      - "0.92% false-positive rate: about 85% of flags are AI-written (checked). Same detector, different essays, very different verdict."
+    data_source: invented counts, rates taken from the paper below
+    real_claim_source: "When High Accuracy Misleads: Unequal False-Positive Risk and Bias in AI-Text Detection (NeurIPS 2026)"
+    verify_before_use:
+      - "False positives rise from 0.92% to 5.18% as essay grades rise"
+      - "University of Florida tests found false-positive rates from 0.05% to 68.6%"
+    used_in: []
+
+  - id: S1-04
+    season: 1
+    week: 7
+    teardown: "The hot hand: the \"fallacy\" had a flaw"
+    cast: hawks
+    audience: [sports]
+    concepts: [selection bias in counting streaks, sampling within finite sequences]
+    scenario: >
+      Leo Marsh is a 50% shooter with no hot hand at all. Look at every 4-shot
+      sequence and record the share of hits that follow a hit. You'd expect 50%.
+      Averaged across sequences, it's about 40%. A test that expects 50% will miss
+      a real hot hand.
+    key_numbers:
+      - "4 shots, 50% shooter: average share of hits after a hit = 17/42, about 40.5% (checked by listing all 16 sequences)"
+    data_source: invented (exact enumeration)
+    real_claim_source: "Gilovich, Vallone and Tversky (1985) on the hot hand; Miller and Sanjurjo (2018, Econometrica) on the streak selection bias"
+    verify_before_use:
+      - "Exact citations and what each paper concluded; this is the topic flagged for a careful fact-check in the strategy"
+    used_in: []
+
+  - id: S1-05
+    season: 1
+    week: 9
+    teardown: Your agent's demo success rate is not your users' success rate
+    cast: checkout_team
+    audience: [tech, pm]
+    concepts: [compounding probability, pass@k vs pass^k, correlated failures]
+    scenario: >
+      Tallyroo's checkout team ships an AI agent that handles refunds in 20 steps.
+      Each step works 95% of the time in the demo. Then: what happens when failures
+      cluster (one bad input breaks several steps) instead of occurring independently?
+    key_numbers:
+      - "20 independent steps at 95% each: 0.95^20 = 35.8% of refunds complete (checked)"
+    data_source: invented (simulation)
+    real_claim_source: "Towards a Science of AI Agent Reliability, Princeton (Feb 2026)"
+    verify_before_use:
+      - "Headline findings on consistency vs capability"
+    used_in: []
+
+  - id: S1-06
+    season: 1
+    week: 11
+    teardown: Is a 70-cent prediction market really 70%?
+    cast: desk7
+    audience: [finance, sports]
+    concepts: [calibration curves, Brier score, favourite-longshot bias]
+    scenario: >
+      Daniel buys sports contracts priced around 70 cents. If prices are calibrated,
+      about 70% should pay out. Group contracts by price, compare with how often
+      they resolved yes, and score with the Brier score. Keep it to sports and
+      economic contracts, not elections.
+    key_numbers:
+      - "Simulated book of 1,000 contracts with a mild favourite-longshot bias (to build in the post's code)"
+    data_source: invented (simulation) plus published calibration results
+    real_claim_source: "Kalshi Research, Calibration in Prediction Markets (Aug 2026); Vanderbilt study as reported by Yahoo Finance"
+    verify_before_use:
+      - "Kalshi: 2.2 million markets in the calibration study"
+      - "What the Vanderbilt study measured and found"
+    used_in: []
+
+# Spare entries for the 4 evergreen fallback pieces go below as they're written.
