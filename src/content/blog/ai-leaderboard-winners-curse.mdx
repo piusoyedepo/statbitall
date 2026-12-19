@@ -11,10 +11,11 @@ draft: true
 
 import chart from '../../assets/images/ai-leaderboard-winners-curse.png';
 import { Image } from 'astro:assets';
+import ColabButton from '../../components/ColabButton.astro';
 
 ## The claim
 
-Every few weeks a new model takes the top spot on a public leaderboard, and the announcement writes itself: "state of the art", "#1 on the benchmark", a chart with one bar slightly taller than the rest. Product teams read those charts and pick a model. Finance teams read them and pick a vendor.
+New models regularly take the top spot on public leaderboards, and the announcement writes itself: "state of the art", "#1 on the benchmark", a chart with one bar slightly taller than the rest. Product teams read those charts and pick a model. Finance teams read them and pick a vendor.
 
 All of it rests on one claim: **the model at the top is the best model.**
 
@@ -30,7 +31,7 @@ The top score is inflated, and not by a rounding error.
 
 So on that benchmark, the "winner" is one of 13 models that could reasonably be the best. The bar chart shows one taller bar, while the data shows a crowd at the top.
 
-A few points sounds small, but on many leaderboards the gap between #1 and #5 is smaller than the luck the paper measured in the #1 score alone.
+A few points sounds small. It isn't small when the models just below the leader are bunched within a point or two, because then the luck in the #1 score can be bigger than the gaps that decide the ranking.
 
 ## The statistical idea: the winner's curse
 
@@ -46,9 +47,9 @@ An AI leaderboard is the same setup. Each benchmark is a sample of tasks. A mode
 
 ### A short history
 
-The idea started in oil fields. In 1971, three engineers at Atlantic Richfield, Capen, Clapp and Campbell, noticed that companies winning auctions for offshore oil leases kept earning poor returns. Every bidder estimated the oil in the ground with error. The company whose estimate was most optimistic bid highest and "won", and so the winner was systematically the one who had overestimated the most. They named it the winner's curse.
+The idea started in oil fields. In 1971, three petroleum engineers at Atlantic Richfield, Ed Capen, Robert Clapp and William Campbell, published a paper on why companies winning auctions for offshore oil leases in the US Outer Continental Shelf kept earning poor returns year after year. Every bidder estimated the oil in the ground with error. The company whose estimate was most optimistic bid highest and "won", and so the winner was systematically the one who had overestimated the most. Their paper gave the effect its name: the winner's curse.
 
-It's a close cousin of **regression to the mean**, first described by Francis Galton in the 1880s: extreme measurements tend to be followed by less extreme ones, because part of what made them extreme was chance.
+It's a close cousin of **regression to the mean**, which Francis Galton named in an 1886 paper on the heights of parents and children: extreme measurements tend to be followed by less extreme ones, because part of what made them extreme was chance.
 
 ### The math, in one line
 
@@ -77,6 +78,8 @@ That's nearly four points of "performance" that no model actually has, and more 
 ## Check it yourself
 
 The code below runs three experiments. First, 20 identical models, to see the pure luck effect. Second, 20 models with genuinely different skill, to see how often the truly best model actually comes first. Third, a single leaderboard, re-sampled 2,000 times by drawing its tasks again with replacement (a **bootstrap**), to see how stable the #1 spot is.
+
+<ColabButton href="https://colab.research.google.com/github/piusoyedepo/statbitall/blob/main/notebooks/t01-ai-leaderboard-winners-curse.ipynb" />
 
 ```python
 import numpy as np
@@ -145,4 +148,4 @@ Every score on a leaderboard can be honest and the winner can still be overrated
 
 ---
 
-*Source: Xu, S., Thomadsen, R., Zhang, D. J. and Zhang, H. (2026). SOTA or Luck? The Winner's Curse in LLM Leaderboards. arXiv:2611.22227.*
+*Sources: Xu, S., Thomadsen, R., Zhang, D. J. and Zhang, H. (2026). SOTA or Luck? The Winner's Curse in LLM Leaderboards. arXiv:2611.22227. Capen, E. C., Clapp, R. V. and Campbell, W. M. (1971). Competitive Bidding in High-Risk Situations. Journal of Petroleum Technology, 23, 641 to 653. Galton, F. (1886). Regression Towards Mediocrity in Hereditary Stature. Journal of the Anthropological Institute, 15, 246 to 263.*
