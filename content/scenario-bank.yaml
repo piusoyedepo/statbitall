@@ -58,7 +58,7 @@ entries:
     real_claim_source: "SOTA or Luck? The Winner's Curse in LLM Leaderboards (arXiv 2611.22227, Nov 2026)"
     verify_before_use:
       - "Top scores overstated by up to 3.86 points across 14 benchmarks"
-      - "13 models share the lead on SWE-bench Verified"
+      - "13 of 173 models are in the leading tier on SWE-bench Verified (not tied for the lead)"
     used_in: []
 
   - id: S1-02

@@ -1,0 +1,148 @@
+---
+title: "The #1 AI model is probably worse than it looks"
+description: "Every leaderboard crowns a winner from noisy scores. The winner's curse says that top score is inflated by luck. Here's how much, why, and what to do before you pick a model."
+module: E
+date: 2027-01-04
+readTime: '9 min read'
+type: teardown
+verdict: "The top score on an AI leaderboard is very likely inflated by luck. Treat the top group as a tie and test on your own tasks before you choose."
+draft: true
+---
+
+import chart from '../../assets/images/ai-leaderboard-winners-curse.png';
+import { Image } from 'astro:assets';
+
+## The claim
+
+Every few weeks a new model takes the top spot on a public leaderboard, and the announcement writes itself: "state of the art", "#1 on the benchmark", a chart with one bar slightly taller than the rest. Product teams read those charts and pick a model. Finance teams read them and pick a vendor.
+
+All of it rests on one claim: **the model at the top is the best model.**
+
+In November 2026, four researchers put that claim to the test. Their paper, *SOTA or Luck? The Winner's Curse in LLM Leaderboards* (Xu, Thomadsen, Zhang and Zhang), looked at 14 benchmarks from 5 benchmark families and estimated how much of each top score was skill and how much was luck.
+
+## What the number really says
+
+The top score is inflated, and not by a rounding error.
+
+- Across the 14 benchmarks, the authors' correction lowered the #1 score by between **0.09 and 3.86 percentage points**.
+- On SWE-bench Verified, a widely watched coding benchmark, the tied leaders' scores came down by **0.90 points**.
+- When they grouped models into tiers that can't be told apart statistically, **13 of the 173 models** on SWE-bench Verified landed in the leading tier.
+
+So on that benchmark, the "winner" is one of 13 models that could reasonably be the best. The bar chart shows one taller bar, while the data shows a crowd at the top.
+
+A few points sounds small, but on many leaderboards the gap between #1 and #5 is smaller than the luck the paper measured in the #1 score alone.
+
+## The statistical idea: the winner's curse
+
+### Why the top score is biased even when every score is fair
+
+Imagine Desk 7 at a fictional asset manager. Twenty fund managers, all equally good: each has a true return of about 7% a year, plus noise from markets doing what markets do. At year end, the firm promotes the manager with the best number. That's Maya Chen, with a stunning year.
+
+Every manager's number was a fair estimate of their skill. Nobody cheated. But Maya wasn't picked at random. She was picked *because* her number was the highest, and the highest of twenty noisy numbers is almost always one that got lucky. Next year, her luck doesn't carry over. She falls back towards 7%.
+
+That's the **winner's curse**: when you select the best-looking option from many noisy estimates, the winner's estimate is biased upwards. Each score is unbiased on its own. The act of picking the maximum is what creates the bias.
+
+An AI leaderboard is the same setup. Each benchmark is a sample of tasks. A model's score is its true ability plus the luck of which tasks happened to be in that sample. Rank twenty models and crown the top one, and you've crowned some skill and some luck.
+
+### A short history
+
+The idea started in oil fields. In 1971, three engineers at Atlantic Richfield, Capen, Clapp and Campbell, noticed that companies winning auctions for offshore oil leases kept earning poor returns. Every bidder estimated the oil in the ground with error. The company whose estimate was most optimistic bid highest and "won", and so the winner was systematically the one who had overestimated the most. They named it the winner's curse.
+
+It's a close cousin of **regression to the mean**, first described by Francis Galton in the 1880s: extreme measurements tend to be followed by less extreme ones, because part of what made them extreme was chance.
+
+### The math, in one line
+
+A model's observed score is its true ability plus noise:
+
+$$
+\hat{p} = p + \varepsilon
+$$
+
+On a benchmark of $n$ tasks, the size of that noise (the standard error) is:
+
+$$
+\text{SE} = \sqrt{\frac{p(1-p)}{n}}
+$$
+
+For a model that truly gets 70% of tasks right on a 500-task benchmark, that's $\sqrt{0.7 \times 0.3 / 500} \approx 0.0205$, about **2 percentage points**.
+
+Now take the best of 20 such models. The largest of 20 independent standard normal draws is, on average, about 1.87 standard deviations above the mean. So if all 20 models are truly identical at 70%, the leaderboard winner shows, on average:
+
+$$
+70\% + 1.87 \times 2.05 \approx 73.8\%
+$$
+
+That's nearly four points of "performance" that no model actually has, and more models on the board, or fewer tasks in the benchmark, make it bigger.
+
+## Check it yourself
+
+The code below runs three experiments. First, 20 identical models, to see the pure luck effect. Second, 20 models with genuinely different skill, to see how often the truly best model actually comes first. Third, a single leaderboard, re-sampled 2,000 times by drawing its tasks again with replacement (a **bootstrap**), to see how stable the #1 spot is.
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(42)
+
+# 1. Twenty models with IDENTICAL true accuracy on a 500-task benchmark
+n_models, n_tasks, true_acc, n_sims = 20, 500, 0.70, 10_000
+scores = rng.binomial(n_tasks, true_acc, size=(n_sims, n_models)) / n_tasks
+winner = scores.max(axis=1)                       # the leaderboard #1 each time
+fresh = rng.binomial(n_tasks, true_acc, size=n_sims) / n_tasks  # same model, new tasks
+print(f"Winner's average score:      {winner.mean():.1%}")
+print(f"Same model on fresh tasks:   {fresh.mean():.1%}")
+
+# 2. Twenty models with DIFFERENT true skill (spread of about 1.5 points)
+true = np.sort(rng.normal(0.70, 0.015, n_models))[::-1]   # true[0] is truly best
+true = np.clip(true, 0.5, 0.95)
+over, best_is_top = [], 0
+for _ in range(n_sims):
+    obs = rng.binomial(n_tasks, true) / n_tasks
+    w = obs.argmax()
+    over.append(obs[w] - true[w])                 # how much #1 is overstated
+    best_is_top += (w == 0)
+print(f"Average overstatement of #1: {np.mean(over):.1%} points")
+print(f"Truly best model ranks #1:   {best_is_top / n_sims:.0%} of the time")
+
+# 3. One leaderboard: bootstrap the tasks, count how often each model is #1
+results = (rng.random((n_tasks, n_models)) < true).astype(int)  # task x model
+obs = results.mean(axis=0)
+rank1 = np.zeros(n_models)
+for _ in range(2000):
+    idx = rng.integers(0, n_tasks, n_tasks)       # resample tasks
+    rank1[results[idx].mean(axis=0).argmax()] += 1
+for r, i in enumerate(np.argsort(-obs)[:5], start=1):
+    print(f"Rank {r}: observed {obs[i]:.1%}, true {true[i]:.1%}, "
+          f"#1 in {rank1[i] / 2000:.0%} of re-samples")
+```
+
+What it prints, and what it means:
+
+- **Experiment 1:** the winner averages **73.8%**. Run the same model on fresh tasks and it scores **70.0%**. All 3.8 points were luck, which matches the formula above.
+- **Experiment 2:** even when the models really differ, the #1 score is overstated by about **3.2 points** on average, and the truly best model comes first only **23%** of the time. Its true lead over the runner-up was half a point, smaller than the noise.
+- **Experiment 3:** on one leaderboard, the model ranked #1 (observed 74.0%, true 72.1%) stays #1 in only **37%** of re-samples. The model ranked #2 at 73.4% has a true score of 69.0%, lower than most of the models it beat. Four different models each win at least 1 in 10 re-samples.
+
+<Image src={chart} alt="Left: histogram showing the leaderboard winner's score clustered around 74 percent while the same model on fresh tasks centres on 70 percent. Right: bar chart showing the observed number one model comes out first in only 37 percent of 2,000 re-samples, with the next three models at 22, 12 and 12 percent." />
+
+One note on method. The paper uses a more careful version of this idea, an *m-out-of-N* bootstrap, which re-samples fewer tasks than the original benchmark. The plain bootstrap is known to be unreliable for statistics built on a maximum, such as "the top score", and the smaller re-samples fix that. The simple bootstrap above is enough to show how unstable the top spot is. It isn't enough to produce a corrected score.
+
+## What to do instead
+
+**If you're choosing a model:**
+
+- **Read the top of a leaderboard as a tier, not a rank.** If the gap between models is smaller than about two standard errors, treat them as tied. The paper's authors propose exactly this: publish rank intervals and tiers alongside the ranking.
+- **Run your own fresh test.** Experiment 1 shows why. The only way to remove the luck is new tasks the ranking didn't see. Fifty to a few hundred examples from your own use case will tell you more than a public leaderboard.
+- **Choose within the tier on what you can measure.** Once three or four models are statistically tied, cost, speed, context length and how they fail on *your* tasks matter more than a fraction of a point.
+
+**The same trap shows up everywhere you pick a winner from many noisy numbers:**
+
+- **A/B tests with many variants.** Test 20 headlines, ship the best, and its measured lift will shrink after launch. Re-run the winner against the control before you celebrate.
+- **Fund managers and sales reps.** Last year's top performer is partly last year's luck. Look at several periods before you promote or allocate.
+- **Feature-selection and hyperparameter searches.** The best validation score among hundreds of configurations is optimistic. Keep a final test set that was never used to choose.
+
+**When the curse matters less:** when the gaps between options are large compared with the noise, or when you compare only two or three options on a big sample. The curse grows with the number of contenders and shrinks with the number of tasks.
+
+Every score on a leaderboard can be honest and the winner can still be overrated, because the luck enters at the moment you pick the top one. Before you choose a model, ask how many others were in the race and how many tasks decided it.
+
+---
+
+*Source: Xu, S., Thomadsen, R., Zhang, D. J. and Zhang, H. (2026). SOTA or Luck? The Winner's Curse in LLM Leaderboards. arXiv:2611.22227.*
